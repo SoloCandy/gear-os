@@ -1,2 +1,5 @@
 # Claude Code local settings — machine-specific, not for version control
 .claude/settings.local.json
+
+# Playwright, installed with --no-save for tests/browser/smoke.mjs
+node_modules/

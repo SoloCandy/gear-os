@@ -1,0 +1,37 @@
+name: Browser smoke
+
+# Loads index.html in headless Chromium for a few input setups on desktop and phone, opens SHARE
+# and GARAGE, and fails on a render crash, a page error or a console error. tests.js never loads
+# the page; this does. See tests/browser/smoke.mjs.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.65.2   # pinned: bump on purpose, a new Chromium can change console output
+          npx playwright install --with-deps chromium
+
+      - name: Run the smoke test
+        run: node tests/browser/smoke.mjs
