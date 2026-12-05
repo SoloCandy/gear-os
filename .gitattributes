@@ -1,0 +1,4 @@
+# Keep LF everywhere: a CRLF checkout turned four files into a line-ending-only diff
+# (2026-12-05), as it once did in SUSP.OS.
+* text=auto eol=lf
+*.png binary

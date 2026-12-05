@@ -1,0 +1,47 @@
+name: Tests
+
+# tests.js (solver, codec, garage) and tests-parity.js (parseTyre against SUSP.OS main, checked
+# out beside this repo as it is locally). Both need only Node. The daily run catches a SUSP.OS
+# change to its tyre parsing even when nothing changed here.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '23 13 * * *'   # daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: gear-os
+
+      - uses: actions/checkout@v5
+        with:
+          repository: SoloCandy/susp-os
+          ref: main
+          path: susp-os
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+
+      - name: Solver tests
+        working-directory: gear-os
+        run: node tests.js
+
+      - name: parseTyre parity with SUSP.OS
+        working-directory: gear-os
+        run: node tests-parity.js
