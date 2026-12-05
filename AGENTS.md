@@ -65,7 +65,9 @@ For those, open `index.html` in the browser and check them.
 
 `parseTyre` reads a tyre size with SUSP.OS's own sidewall geometry (SUSP.OS's `parseTyreRaw`).
 `tests-parity.js` slices both out of the shipped pages and compares them on fixed cases,
-including every bound. CI checks SUSP.OS `main` out beside this repo for it, on every PR and daily. Changing the tyre
-parsing in either app means changing both, or recording the divergence in KNOWN_ISSUES.md and
-updating the cases. If `../susp-os` isn't checked out beside this repo, say so in the PR rather
+including every bound, through SUSP.OS's `parseTyre` wrapper as well as `parseTyreRaw`. It runs
+here on every PR (and daily, until GitHub pauses schedules on a quiet public repo), and SUSP.OS's
+own CI runs it against this repo's `main` on every SUSP.OS PR, so a change on either side is
+caught where it is made. Changing the tyre parsing in either app means changing both, or
+recording the divergence in KNOWN_ISSUES.md and updating the cases. If `../susp-os` isn't checked out beside this repo, say so in the PR rather
 than skipping the check silently.

@@ -2,8 +2,9 @@
 // both compute rolling radius from the same sidewall geometry and the README promises it.
 // Run with: node tests-parity.js   (needs a SUSP.OS checkout at ../susp-os)
 //
-// Both functions are sliced out of the shipped index.html files and compared by behaviour on a
-// fixed set of inputs, so SUSP.OS's memo wrapper (parseTyre → parseTyreRaw) doesn't matter.
+// Both are sliced out of the shipped index.html files and compared by behaviour on a fixed set of
+// inputs. SUSP.OS's callers go through its parseTyre, a memo wrapper over parseTyreRaw: both are
+// compared, so a change in either one shows up.
 // A deliberate divergence belongs in KNOWN_ISSUES.md, with this list of cases updated to match.
 
 const fs = require('fs');
@@ -17,21 +18,24 @@ if (!fs.existsSync(SUSPOS)) {
   process.exit(process.env.CI ? 1 : 0);
 }
 
-// The source text of `const <name>=str=>{ ... };`, up to the first line that is exactly `};`.
-function sliceFn(file, name) {
+// Runs the source from `const <from>` to the end of `const <to>=str=>{ ... };` (its first line
+// that is exactly `};`) and returns the named functions.
+function sliceFns(file, from, to, names) {
   const src = fs.readFileSync(file, 'utf8');
-  const start = src.indexOf(`const ${name}=str=>{`);
-  if (start < 0) throw new Error(`${path.basename(path.dirname(file))}: const ${name}=str=>{ not found (renamed?)`);
-  const end = src.indexOf('\n};', start);
-  if (end < 0) throw new Error(`${name}: no closing \\n}; after it`);
+  const where = path.basename(path.dirname(file));
+  const start = src.indexOf(`const ${from}`);
+  const last = src.indexOf(`const ${to}=str=>{`, start);
+  if (start < 0 || last < 0) throw new Error(`${where}: const ${from} … const ${to}=str=>{ not found (renamed or reordered?)`);
+  const end = src.indexOf('\n};', last);
+  if (end < 0) throw new Error(`${where}: no closing \\n}; after ${to}`);
   const ctx = {};
   vm.createContext(ctx);
-  vm.runInContext(src.slice(start, end + 3) + `\nthis.fn=${name};`, ctx);
-  return ctx.fn;
+  vm.runInContext(src.slice(start, end + 3) + `\nthis.fns={${names.join(',')}};`, ctx);
+  return ctx.fns;
 }
 
-const gear = sliceFn(path.join(__dirname, 'index.html'), 'parseTyre');
-const susp = sliceFn(SUSPOS, 'parseTyreRaw');
+const gear = sliceFns(path.join(__dirname, 'index.html'), 'parseTyre=', 'parseTyre', ['parseTyre']).parseTyre;
+const S = sliceFns(SUSPOS, 'PARSE_TYRE_MEMO=', 'parseTyreRaw', ['parseTyre', 'parseTyreRaw']);
 
 const CASES = [
   '255/40R19', '265/35R18', '265x35r18', '265-35-18', '265 35 18', '205/55 R16', '315/30ZR20',
@@ -44,9 +48,11 @@ const CASES = [
 
 let pass = 0, fail = 0;
 for (const c of CASES) {
-  const a = JSON.stringify(gear(c)), b = JSON.stringify(susp(c));
-  if (a === b) pass++;
-  else { fail++; console.log(`  ✗  ${JSON.stringify(c)}\n       gear-os: ${a}\n       susp-os: ${b}`); }
+  for (const name of ['parseTyre', 'parseTyreRaw']) {
+    const a = JSON.stringify(gear(c)), b = JSON.stringify(S[name](c));
+    if (a === b) pass++;
+    else { fail++; console.log(`  ✗  ${JSON.stringify(c)}\n       gear-os parseTyre: ${a}\n       susp-os ${name}: ${b}`); }
+  }
 }
 console.log(`parseTyre parity with SUSP.OS: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

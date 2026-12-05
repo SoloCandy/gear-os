@@ -32,6 +32,7 @@ const PAGE = pathToFileURL(path.join(ROOT, 'index.html')).href;
 const BENIGN_URL = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 
 // Stored inputs (gearos_inputs_v1); each key the app doesn't find falls back to its default.
+// `expect` is text the setup must show, so a setup can't quietly stop exercising its path.
 const SETUPS = {
   default: {},
   // Metric, tyre-size mode, the most gears, both 1st-gear and top-gear targets set.
@@ -40,6 +41,9 @@ const SETUPS = {
   // A top speed the clamped ratios can't reach: exercises the miss and gear-count paths.
   infeasible: { gearCount: 10, maxRpm: 3000, topSpeed: 400, target1stMode: 'mph', target1stSpeed: 120 },
 };
+const EXPECT = { infeasible: /Couldn't fit every ratio/ };
+// Text only each panel shows, to prove the click opened it and the close closed it.
+const PANELS = { SHARE: /COPY CODE/, GARAGE: /BACKUP/ };
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
 const cases = Object.keys(SETUPS).flatMap(setup =>
@@ -76,14 +80,23 @@ async function run(browser, { setup, viewport }) {
         throw new NeverRendered(shown.replace(/\s+/g, ' ').trim().slice(0, 300));
       });
 
-    // Open each panel and close it again; check the page survives both.
-    for (const label of ['SHARE', 'GARAGE']) {
+    const bodyText = () => page.innerText('body');
+    if (EXPECT[setup] && !EXPECT[setup].test(await bodyText()))
+      problems.push(`setup "${setup}" doesn't show ${EXPECT[setup]}, so its path went untested`);
+
+    // Open each panel and close it again; check it really opened and closed, and that the page
+    // survives both.
+    for (const [label, marker] of Object.entries(PANELS)) {
       for (const step of ['open', 'close']) {
         const btn = await page.$(`button >> text=/^${label}$/`);
         if (!btn) { problems.push(`no ${label} button`); break; }
         await btn.evaluate(e => e.click());
         await page.waitForTimeout(150);
         if (!(await rendered())) { problems.push(`page lost its output after ${label} ${step}`); break; }
+        if (marker.test(await bodyText()) !== (step === 'open')) {
+          problems.push(`${label} did not ${step} (${marker} ${step === 'open' ? 'missing' : 'still shown'})`);
+          break;
+        }
       }
     }
   } catch (e) {
