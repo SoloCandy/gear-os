@@ -19,7 +19,9 @@ conventions. This file is for any coding agent; `CLAUDE.md` imports it.
 
 | Changed | Update |
 |---|---|
-| Solver method, limits, normalization, AUTO modes, bias curve | `README.md` (Method section) |
+| Solver method, limits, normalization, bias curve, 1st gear target | `docs/METHOD.md` |
+| An input, its range or AUTO default, units, the dyno graph, the outputs | `docs/INPUTS.md` |
+| Ratio limits (README repeats them), a new doc file | `README.md` — keep it brief; detail goes in `docs/` |
 | Share-code fields, ids, enums, `DEFAULT_INPUTS` | `docs/CODEC.md`. Ids are permanent: retire them, never reuse |
 | localStorage key, persisted shape, garage/backup format | `docs/PERSISTENCE.md` |
 | A bug fixed, or a behaviour deliberately changed | `docs/HISTORY.md` |
