@@ -54,6 +54,13 @@ node tests-parity.js
 matches SUSP.OS's (it needs `../susp-os` checked out beside this repo). CI runs both, plus a
 browser smoke test, on every pull request. See [AGENTS.md](AGENTS.md) for the working rules.
 
+## AI use
+
+Most of the code, tests and docs were written by [Claude](https://www.anthropic.com/claude)
+through Claude Code; direction, review and in-game testing are the maintainer's. The ratio
+limits were confirmed in-game; the known gaps are in [KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md).
+If a number looks wrong, please [open an issue](https://github.com/SoloCandy/gear-os/issues/new).
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
