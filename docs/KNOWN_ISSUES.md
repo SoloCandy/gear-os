@@ -13,7 +13,16 @@ Only what is still true.
   (`maxFittingGears`) and offers a USE N GEARS button.
 - **Tire radius from a tire size is approximate.** Forza's effective rolling radius
   has been seen 1% above to 10% below the static geometry. Use the Top Gear
-  override or nudge the radius to match the in-game Top Speed stat.
+  override or nudge the radius to match the in-game Top Speed stat; see
+  [INPUTS.md](INPUTS.md#tire-radius).
+- **No power/drag curve.** Only peak HP/torque and their RPMs are used — GEAR.OS can't
+  tell you whether the car actually has enough power to *reach* redline in top gear
+  before drag caps it out at a lower speed. Treat "Desired Top Speed" as a target to
+  gear for, not a guaranteed outcome. The **ⓘ** tooltip on that field suggests the fix:
+  rather than guessing a number, pick a gear tall enough that the car runs out of pull
+  before redline in-game, hold full throttle, and use the speed where the speedometer
+  actually plateaus — that's the car's real top speed, not a spec-sheet figure.
+- **Shift-at-redline assumption.** All shifts are assumed to happen exactly at Max RPM.
 
 ## Rejected designs
 
