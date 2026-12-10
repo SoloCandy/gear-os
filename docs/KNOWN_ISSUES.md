@@ -12,7 +12,7 @@ Only what is still true.
   because either way one gear is wasted. The warning names the most gears that fit
   (`maxFittingGears`) and offers a USE N GEARS button.
 - **Tire radius from a tire size is approximate.** Forza's effective rolling radius
-  has been seen 1% above to 10% below the static geometry. Use the Top Gear
+  has been seen ~1% to ~10% off the static geometry, in either direction. Use the Top Gear
   override or nudge the radius to match the in-game Top Speed stat; see
   [INPUTS.md](INPUTS.md#tire-radius).
 - **No power/drag curve.** Only peak HP/torque and their RPMs are used — GEAR.OS can't
